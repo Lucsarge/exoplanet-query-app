@@ -1,0 +1,110 @@
+@using Microsoft.AspNetCore.Components.Web.Virtualization
+@inject IJSRuntime JSRuntime
+
+<div
+    class="position-relative"
+    style="width: 300px;">
+    <input
+        @ref="dropdownInput"
+        type="text"
+        class="form-control"
+        placeholder="@($"Search {AllItems.Count} items...")"
+        @bind="searchText"
+        @onfocus="HandleInputFocus"
+        @onblur="HandleInputBlur"
+        @onkeydown="HandleInputKeyDown"
+        @oninput="HandleInputInput"
+        />
+
+    @if (isOpen) {
+        <div class="border rounded bg-white shadow-sm position-absolute w-100 mt-1"
+             style="max-height: 250px; overflow-y: auto; z-index: 1000;"
+             @onmousedown:preventDefault
+             tabindex="-1">
+
+            @if (!FilteredItems.Any()) {
+                <div class="p-2 text-muted">No matches found</div>
+            }
+            else {
+                <Virtualize Items="@FilteredItems" Context="item" ItemSize="36">
+                    <div class="px-3 py-2 dropdown-item"
+                         style="cursor: pointer; height: 36px;"
+                         @onmousedown="() => HandleOptionMouseDown(item)"
+                         @onmouseup="() => HandleOptionMouseUp(item)">
+                         @item.Name
+                    </div>
+                </Virtualize>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public List<OptionItem> AllItems { get; set; } = new();
+    [Parameter] public int? SelectedId { get; set; }
+    [Parameter] public EventCallback<int?> SelectedIdChanged { get; set; }
+    [Parameter] public EventCallback<string> InputTextChanged { get; set; }
+
+    private OptionItem? focusedItem;
+    private ElementReference dropdownContainer;
+    private ElementReference dropdownInput;
+
+    private string searchText = string.Empty;
+    private bool isOpen = false;
+
+    private List<OptionItem> FilteredItems => string.IsNullOrWhiteSpace(searchText)
+        ? AllItems
+        : AllItems.Where(x => x.Name.Contains(searchText, StringComparison.OrdinalIgnoreCase)).ToList();
+
+    private void HandleInputFocus(FocusEventArgs e) {
+        Console.WriteLine("HandleInputFocus");
+        isOpen = true;
+    }
+    private void HandleInputBlur(FocusEventArgs e) {
+        Console.WriteLine("HandleInputBlur");
+        isOpen = false;
+    }
+
+    private void HandleInputKeyDown(KeyboardEventArgs e) {
+        if (e.Key == "Escape") {
+            JSRuntime.InvokeVoidAsync("blurElement", dropdownInput);
+        }
+    }
+
+    private Task HandleInputInput(ChangeEventArgs e) {
+        Console.WriteLine("HandleInputInput: " + e.Value);
+        searchText = e.Value?.ToString() ?? string.Empty;
+        return InputTextChanged.InvokeAsync(searchText);
+    }
+
+    // Method is used to prevent focus loss when clicking a dropdown option
+    private void HandleOptionMouseDown(OptionItem item) {
+        Console.WriteLine("HandleOptionMouseDown: " + item.Id);
+    }
+
+    private void HandleOptionMouseUp(OptionItem item) {
+        Console.WriteLine($"HandleOptionMouseUp: {item.Id}, {item.Name}");
+        /// TODO: BUG where the selected item isn't updating the dropdown options,
+        /// you see an unfoltered list when focusing back on the input
+        _ = SelectItem(item);
+    }
+
+    private async Task SelectItem(OptionItem item) {
+        Console.WriteLine($"SelectItem: {item.Id}, {item.Name}");
+        SelectedId = item.Id;
+        searchText = item.Name;
+        isOpen = false;
+        await InputTextChanged.InvokeAsync(searchText);
+        await JSRuntime.InvokeVoidAsync("blurElement", dropdownInput);
+    }
+
+    public record OptionItem(int Id, string Name);
+}
+
+<script>
+    window.blurElement = (element) => {
+        if (element) {
+            element.blur();
+        }
+    };
+</script>

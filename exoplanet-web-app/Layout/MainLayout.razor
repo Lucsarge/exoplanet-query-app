@@ -1,0 +1,38 @@
+@inherits LayoutComponentBase
+
+@inject IJSRuntime JSRuntime
+
+@using exoplanet_web_app.Services
+@inject MainLayoutService MainLayoutService
+
+<div class="page">
+    <div class="header">
+        <h1>@MainLayoutService.Title</h1>
+        <button @onclick="ToggleTheme">
+            Switch to @(isThemeDark ? "Light" : "Dark") Mode
+        </button>
+    </div>
+    <div class="content">
+        @Body
+    </div>
+</div>
+
+@code{
+    private bool isThemeDark = true;
+
+    protected override async Task OnInitializedAsync() {
+        MainLayoutService.OnChange += StateHasChanged;
+        var currentTheme = await JSRuntime.InvokeAsync<string>("getTheme");
+        isThemeDark = currentTheme == "dark";
+    }
+
+    public void Dispose() {
+        MainLayoutService.OnChange -= StateHasChanged;
+    }
+
+    private async Task ToggleTheme() {
+        isThemeDark = !isThemeDark;
+        await JSRuntime.InvokeVoidAsync("setTheme", isThemeDark ? "dark" : "light");
+        Console.WriteLine($"Current theme: {isThemeDark}");
+    }
+}

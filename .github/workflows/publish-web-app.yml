@@ -1,0 +1,60 @@
+name: Fetch NASA Exoplanet Data & Deploy to GitHub Pages
+
+env:
+    DATA_DIR: exoplanet-web-app/wwwroot/data
+
+on:
+  push:
+    branches: [ moving-day ]
+  schedule:
+    # Runs At 00:00 on day-of-month 1.
+    - cron: '0 0 1 * *'
+  workflow_dispatch: # Lets you click a "Run workflow" button manually anytime
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Fetch latest PSCompPars data from NASA TAP
+        if: ${{ !env.ACT }}
+        run: |
+          mkdir -p ${{ env.DATA_DIR }}
+          date -u "+%Y-%m-%d %H:%M:%S" > ${{ env.DATA_DIR }}/table-fetch-datetime-utc.txt
+          curl -G "https://exoplanetarchive.ipac.caltech.edu/TAP/sync" \
+            --data-urlencode "query=select pl_name,hostname,disc_facility,disc_year,discoverymethod,sy_snum,sy_pnum,sy_mnum from pscomppars" \
+            --data-urlencode "format=json" \
+            -o ${{ env.DATA_DIR }}/pscomppars.json
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Publish Blazor WASM
+        run: >
+            dotnet publish exoplanet-web-app/exoplanet-web-app.csproj
+            -c Release
+            -o release
+            -p:GHPages=true
+            -p:GHPagesBase="/${{ github.event.repository.name }}/"
+
+      - name: Setup Pages
+        if: ${{ !env.ACT }}
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: 'release/wwwroot'
+
+      - name: Deploy to GitHub Pages
+        if: ${{ !env.ACT }}
+        uses: actions/deploy-pages@v4

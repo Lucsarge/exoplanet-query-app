@@ -1,0 +1,73 @@
+.button-container {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    flex: 1;
+    flex-direction: row;
+}
+
+.large-button {
+    width: 40%;
+    max-width: 300px;
+    height: auto;
+    font-size: 24px;
+    border: none;
+    border-radius: 10px;
+    background-color: #007BFF;
+    color: white;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.large-button:hover {
+  background-color: #0056b3;
+}
+
+.large-button:disabled{
+    cursor: not-allowed;
+    opacity: .7;
+}
+
+.wip-wrapper {
+    position: relative;
+    display: inline-block;
+    cursor: not-allowed;
+    width: 40%;
+    max-width: 300px;
+}
+
+.wip-wrapper > .large-button {
+    width: 100%;
+}
+
+.wip-overlay {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-5deg) scale(2.5); /* Slight tilt */
+    background-color: #ffcc00;
+    color: #222222;
+    font-weight: bold;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 3px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    pointer-events: none; /* Ensures clicks don't get stuck on the badge */
+    white-space: nowrap;
+}
+
+.icon {
+    font-size: 36px;
+    margin-top: 10px;
+    margin-bottom: 10px;
+}
+
+.text {
+    font-size: 24px;
+    margin-bottom: 10px;
+}

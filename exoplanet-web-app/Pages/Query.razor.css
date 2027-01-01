@@ -1,0 +1,55 @@
+.query-container{
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.filter-container {
+    display: flex;
+    flex-direction: row;
+}
+
+.filter-option {
+    display: flex;
+    flex-direction: column;
+}
+
+.filter-container .table-fetch-time {
+    margin-left: auto;
+    align-self: flex-end;
+}
+
+.disabled-div {
+    opacity: 0.1;
+    pointer-events: none;
+    user-select: none;
+}
+
+.quick-grid-container {
+    flex: 1;
+    display: flex;
+    overflow-y: auto;
+    width: 100%;
+    padding: 2px;
+}
+
+.quick-grid-container ::deep table{
+    width: 100%;
+    table-layout: fixed;
+}
+
+.grid-scroll-area {
+    overflow: auto;
+    flex: 1;
+}
+
+::deep thead {
+    position: sticky;
+    top: 0;
+    background-color: var(--text-color);
+}
+
+/*stripe effect*/
+::deep tr:nth-child(even) {
+    background: rgba(255,255,255,0.4);
+}

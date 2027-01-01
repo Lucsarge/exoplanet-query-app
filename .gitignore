@@ -419,3 +419,7 @@ FodyWeavers.xsd
 
 # Database Tables
 *.csv
+
+# Local Testing
+.artifacts/
+exoplanet-web-app/wwwroot/data/

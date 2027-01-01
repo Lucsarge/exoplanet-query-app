@@ -1,0 +1,28 @@
+@page "/"
+@inject NavigationManager NavigationManager
+
+@using exoplanet_web_app.Services
+@inject MainLayoutService MainLayoutService
+
+<PageTitle>Exoplanet</PageTitle>
+
+<div class="button-container">
+    <button class="large-button" @onclick="@(() => NavigationManager.NavigateTo("query"))">
+        <span class="icon">🔍</span>
+        <span class="text">Query</span>
+    </button>
+    <div class="wip-wrapper">
+        <button class="large-button" disabled @onclick="@(() => NavigationManager.NavigateTo("visualizer"))">
+            <span class="icon">📊</span>
+            <span class="text">Visualizer</span>
+        </button>
+        <div class="wip-overlay">In Progress</div>
+    </div>
+</div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        MainLayoutService.Title = "Home";
+    }
+}

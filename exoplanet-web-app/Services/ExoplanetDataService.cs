@@ -1,0 +1,27 @@
+using exoplanet_shared;
+using System.Net.Http.Json;
+
+namespace exoplanet_web_app.Services {
+    public class ExoplanetDataService {
+        private readonly HttpClient _httpClient;
+
+        public ExoplanetDataService(HttpClient httpClient) {
+            _httpClient = httpClient;
+        }
+
+        public async Task<IQueryable<string>> GetUniqueColumnValuesAsync(string columnName) {
+            string requestString = ExoplanetTAPHelper.GetPSUniqueColumnValuesRequestString(columnName, ExoplanetTAPHelper.FORMAT_CSV);
+            string response = await _httpClient.GetStringAsync(requestString);
+            string[] values = response.Split('\n', StringSplitOptions.RemoveEmptyEntries);
+            if (columnName != ExoplanetTAPHelper.DISC_YEAR) { // discovery year is an integer, so it doesn't have double quotes around it
+                values = values.Select(s => s.Substring(1, s.Length - 2)).ToArray(); // remove the double quotes around each element
+            }
+            return values.Skip(1).AsQueryable(); // skip the first element (the column name) and return the rest as an IQueryable
+        }
+
+        public async Task<List<ExoPlanetData>> GetDataAsync() {
+            var data = await _httpClient.GetFromJsonAsync<List<ExoPlanetData>>("data/pscomppars.json");
+            return data ?? new List<ExoPlanetData>();
+        }
+    }
+}
